@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAMY - Réseau social</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#e9ebee;
+ color:#333;
+}
+header{
+ background:#3b5998;
+ color:white;
+ padding:15px;
+ font-size:28px;
+ font-weight:bold;
+}
+main{
+ max-width:500px;
+ margin:25px auto;
+ padding:12px;
+}
+.card{
+ background:white;
+ padding:18px;
+ border:1px solid #ddd;
+ margin-bottom:15px;
+}
+h2,h3{color:#3b5998}
+input{
+ width:100%;
+ padding:13px;
+ margin:7px 0;
+ border:1px solid #bbb;
+ font-size:16px;
+}
+button{
+ width:100%;
+ padding:13px;
+ margin-top:9px;
+ border:0;
+ background:#4267a9;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+}
+.secondary{background:#42b72a}
+.hidden{display:none}
+#status{padding:10px;color:#333}
+footer{text-align:center;color:#777;padding:20px}
+</style>
+</head>
+
+<body>
+
+<header>SAMY</header>
+
+<main>
+
+<div id="auth">
+
+<div class="card">
+<h2>Bienvenue sur SAMY !</h2>
+<p>Retrouve tes amis et partage tes actualités.</p>
+
+<h3>Créer un compte</h3>
+
+<form id="registerForm">
+<input id="name" type="text"
+placeholder="Ton nom complet" required>
+
+<input id="email" type="email"
+placeholder="Adresse e-mail" required>
+
+<input id="password" type="password"
+placeholder="Mot de passe (6 caractères minimum)"
+minlength="6" required>
+
+<button type="submit" class="secondary">
+Créer mon compte
+</button>
+</form>
+</div>
+
+<div class="card">
+<h3>Déjà membre ?</h3>
+
+<form id="loginForm">
+<input id="loginEmail" type="email"
+placeholder="Adresse e-mail" required>
+
+<input id="loginPassword" type="password"
+placeholder="Mot de passe" required>
+
+<button type="submit">
+Se connecter
+</button>
+</form>
+</div>
+
+</div>
+
+<div id="profile" class="card hidden">
+<h2>Bienvenue sur SAMY !</h2>
+<p id="welcome"></p>
+<p>Ton compte est connecté.</p>
+<button id="logout">Se déconnecter</button>
+</div>
+
+<p id="status"></p>
+
+</main>
+
+<footer>SAMY © 2026</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+
+<script>
+
+// CONFIGURATION FIREBASE
+// Remplace ces valeurs par celles de TON projet Firebase.
+
+const firebaseConfig = {
+ apiKey: "TON_API_KEY",
+ authDomain: "TON_PROJET.firebaseapp.com",
+ projectId: "TON_PROJET",
+ appId: "TON_APP_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
+const status = document.getElementById("status");
+
+function message(texte){
+ status.textContent = texte;
+}
+
+document.getElementById("registerForm")
+.addEventListener("submit", async function(e){
+
+ e.preventDefault();
+
+ const name = document.getElementById("name").value.trim();
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ try{
+  const result = await auth.createUserWithEmailAndPassword(
+   email,password
+  );
+
+  await result.user.updateProfile({
+   displayName:name
+  });
+
+  message("Compte SAMY créé avec succès !");
+ }catch(error){
+  message("Erreur : " + error.message);
+ }
+
+});
+
+document.getElementById("loginForm")
+.addEventListener("submit",async function(e){
+
+ e.preventDefault();
+
+ const email = document.getElementById("loginEmail").value;
+ const password = document.getElementById("loginPassword").value;
+
+ try{
+  await auth.signInWithEmailAndPassword(email,password);
+  message("Connexion réussie !");
+ }catch(error){
+  message("Erreur : " + error.message);
+ }
+
+});
+
+document.getElementById("logout")
+.addEventListener("click",function(){
+ auth.signOut();
+});
+
+auth.onAuthStateChanged(function(user){
+
+ if(user){
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("profile").classList.remove("hidden");
+
+  document.getElementById("welcome").textContent =
+   "Bonjour " + (user.displayName || user.email);
+
+ }else{
+  document.getElementById("auth").classList.remove("hidden");
+  document.getElementById("profile").classList.add("hidden");
+ }
+
+});
+
+</script>
+</body>
+</html>
